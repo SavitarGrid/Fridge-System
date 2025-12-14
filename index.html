@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fridge Interface - Premium</title>
+    <!-- Add GSAP library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <!-- Add Chart.js for temperature graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Add Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --meat: #ff6b6b;
+            --meat-dark: #ee5a24;
+            --drink: #70a1ff;
+            --drink-dark: #5352ed;
+            --admin: #4834d4;
+            --admin-light: #686de0;
+            --fridge: #ff6b6b;
+            --fridge-light: #ee5a24;
+            --donate: #2ed573;
+            --donate-light: #1e90ff;
+            --collect: #ffa502;
+            --collect-light: #ff6348;
+            --beef: #dc2626;
+            --fish: #06b6d4;
+            --chicken: #f59e0b;
+            --soda: #dc2626;
+            --coffee: #92400e;
+            --cancel: #6c757d;
+            --add-item: #28a745;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Enhanced button styles */
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .selection-container {
+            margin: 20px 0;
+            border-radius: 15px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            max-width: 1200px;
+            margin: 20px auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .selection-container:hover {
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .Admin {
+            background: linear-gradient(135deg, var(--admin), var(--admin-light));
+            color: white;
+        }
+
+        .Fridge {
+            background: linear-gradient(135deg, var(--fridge), var(--fridge-light));
+            color: white;
+        }
+
+        .Donate {
+            background: linear-gradient(135deg, var(--donate), var(--donate-light));
+            color: white;
+        }
+
+        .Collect {
+            background: linear-gradient(135deg, var(--collect), var(--collect-light));
+            color: white;
+        }
+
+        .Meat {
+            background: linear-gradient(135deg, var(--meat), var(--meat-dark));
+            color: white;
+        }
+
+        .Drink {
+            background: linear-gradient(135deg, var(--drink), var(--drink-dark));
+            color: white;
+        }
+
+        .Beef {
+            background: linear-gradient(135deg, var(--beef), #b91c1c);
+            color: white;
+        }
+
+        .Fish {
+            background: linear-gradient(135deg, var(--fish), #0e7490);
+            color: white;
+        }
+
+        .Chicken {
+            background: linear-gradient(135deg, var(--chicken), #d97706);
+            color: white;
+        }
+
+        .Soda {
+            background: linear-gradient(135deg, var(--soda), #b91c1b);
+            color: white;
+        }
+
+        .Coffee {
+            background: linear-gradient(135deg, var(--coffee), #7c2d12);
+            color: white;
+        }
+
+        .Cancel {
+            background: linear-gradient(135deg, var(--cancel), #5a6268);
+            color: white;
+        }
+
+        .AddItem {
+            background: linear-gradient(135deg, var(--add-item), #218838);
+            color: white;
+        }
+
+        /* Visual representation for donate/collect */
+        .action-visual {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-card {
+            width: 300px;
+            padding: 30px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--donate), var(--donate-light));
+        }
+
+        .action-card.collect::before {
+            background: linear-gradient(90deg, var(--collect), var(--collect-light));
+        }
+
+        .action-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--donate), var(--donate-light));
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 25px rgba(46, 213, 115, 0.3);
+            color: white;
+        }
+
+        .action-card.collect .action-icon {
+            background: linear-gradient(135deg, var(--collect), var(--collect-light));
+            box-shadow: 0 10px 25px rgba(255, 165, 2, 0.3);
+        }
+
+        .action-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .action-desc {
+            font-size: 1rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        /* Enhanced Locker System with 3D perspective */
+        .locker-system {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 80px;
+            margin: 40px 0;
+            perspective: 1000px;
+            flex-wrap: wrap;
+        }
+
+        .locker-container {
+            position: relative;
+            width: 280px;
+            height: 380px;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+
+        .locker {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f1f3f9, #e2e6f1);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            transform-style: preserve-3d;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .locker:hover {
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .locker-door {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-radius: 20px;
+            transform-origin: left center;
+            transition: transform 1.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.2);
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transform-style: preserve-3d;
+        }
+
+        .locker.meat-locker .locker-door {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .locker.drink-locker .locker-door {
+            background: linear-gradient(135deg, #70a1ff, #5352ed);
+        }
+
+        .locker-door::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 50%);
+            border-radius: 20px;
+        }
+
+        .locker-door.open {
+            transform: rotateY(-120deg);
+        }
+
+        .locker-door::before {
+            content: '';
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle, #ffd700, #ffed4e);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), inset 0 3px 8px rgba(0,0,0,0.3);
+            z-index: 3;
+        }
+
+        .locker-label {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+            z-index: 1;
+            font-size: 1.2rem;
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .locker-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffeaa7);
+            border-radius: 30px;
+            opacity: 0;
+            animation: glowPulse 3s ease-in-out infinite;
+            z-index: -1;
+            background-size: 400% 400%;
+            animation: glowPulse 3s ease-in-out infinite, gradientShift 4s ease-in-out infinite;
+        }
+
+        .locker.active .locker-glow {
+            opacity: 0.6;
+        }
+
+        /* Enhanced Locker Interior */
+        .locker-interior {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            border-radius: 18px;
+            z-index: 0;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.08);
+        }
+
+        .locker-interior::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            box-shadow: inset 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .locker-shelf {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            background: linear-gradient(135deg, #d1d5db, #9ca3af);
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            z-index: 0;
+        }
+
+        /* Hyper Realistic Food Items with enhanced SVGs */
+        .food-item {
+            position: absolute;
+            z-index: 1;
+            transition: all 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform: translateY(400px) scale(0) rotateZ(0deg);
+            opacity: 0;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.3));
+        }
+
+        .food-item.visible {
+            transform: translateY(0) scale(1) rotateZ(0deg);
+            opacity: 1;
+            animation: idleFloat 4s ease-in-out infinite;
+        }
+
+        /* Enhanced food styling with better SVGs */
+        .beef {
+            width: 150px;
+            height: 110px;
+            bottom: 50px;
+            left: 65px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140"><defs><radialGradient id="beefGrad" cx="0.4" cy="0.3"><stop offset="0%" stop-color="%23dc2626"/><stop offset="30%" stop-color="%23b91c1c"/><stop offset="70%" stop-color="%23991b1b"/><stop offset="100%" stop-color="%237f1d1d"/></radialGradient><filter id="beefShadow"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.3"/></filter></defs><ellipse cx="100" cy="70" rx="85" ry="55" fill="url(%23beefGrad)" filter="url(%23beefShadow)"/><path d="M70,60 Q80,40 90,60 Q100,80 110,60 Q120,40 130,60" stroke="%23fca5a5" stroke-width="2" fill="none" opacity="0.8"/><ellipse cx="110" cy="45" rx="8" ry="6" fill="%23ffffff" opacity="0.9"/></svg>');
+            animation: beefWiggle 3s ease-in-out infinite;
+        }
+
+        .fish {
+            width: 170px;
+            height: 90px;
+            bottom: 55px;
+            left: 50px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><defs><linearGradient id="fishGrad" x1="0" y1="0" x2="1" y2="0.5"><stop offset="0%" stop-color="%2306b6d4"/><stop offset="30%" stop-color="%230891b2"/><stop offset="70%" stop-color="%230e7490"/><stop offset="100%" stop-color="%23155e75"/></linearGradient></defs><path d="M10,50 Q30,20 80,50 Q130,20 180,50 Q130,80 80,50 Q30,80 10,50 Z" fill="url(%23fishGrad)"/><polygon points="150,50 180,30 190,50 180,70" fill="%23155e75"/><circle cx="60" cy="40" r="4" fill="%23000000"/></svg>');
+            animation: fishSwim 4s ease-in-out infinite;
+        }
+
+        .chicken {
+            width: 130px;
+            height: 120px;
+            bottom: 45px;
+            left: 70px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><defs><radialGradient id="chickenGrad" cx="0.4" cy="0.3"><stop offset="0%" stop-color="%23fef3c7"/><stop offset="40%" stop-color="%23fde68a"/><stop offset="70%" stop-color="%23f59e0b"/><stop offset="100%" stop-color="%23d97706"/></radialGradient></defs><path d="M75,90 Q120,120 75,150 Q30,120 75,90 Z" fill="url(%23chickenGrad)"/><path d="M75,60 Q110,30 75,20 Q40,30 75,60 Z" fill="url(%23chickenGrad)"/><circle cx="60" cy="40" r="2" fill="%23000000"/></svg>');
+            animation: chickenBob 2.5s ease-in-out infinite;
+        }
+
+        .soda {
+            width: 80px;
+            height: 170px;
+            bottom: 30px;
+            left: 100px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 180"><defs><linearGradient id="sodaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="%23dc2626"/><stop offset="90%" stop-color="%23b91c1b"/></linearGradient></defs><rect x="15" y="20" width="50" height="140" rx="25" fill="url(%23sodaGrad)"/><rect x="20" y="5" width="40" height="20" rx="5" fill="%23e5e7eb"/><text x="40" y="90" text-anchor="middle" fill="white" font-family="Arial Black" font-size="12" font-weight="bold">COLA</text></svg>');
+            animation: sodaBubble 3s ease-in-out infinite;
+        }
+
+        .coffee {
+            width: 100px;
+            height: 150px;
+            bottom: 35px;
+            left: 90px;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160"><defs><linearGradient id="coffeeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="%2392400e"/><stop offset="70%" stop-color="%23651508"/></linearGradient></defs><rect x="20" y="40" width="60" height="100" rx="8" fill="url(%23coffeeGrad)"/><ellipse cx="50" cy="40" rx="30" ry="8" fill="%237c2d12"/><path d="M 80 70 Q 90 70 90 80 Q 90 90 80 90" stroke="%236b7280" stroke-width="3" fill="none"/></svg>');
+            animation: coffeeWarmth 2s ease-in-out infinite;
+        }
+
+        /* Enhanced Food-specific Animations */
+        @keyframes beefWiggle {
+            0%, 100% { transform: rotateZ(0deg) scale(1); }
+            25% { transform: rotateZ(1deg) scale(1.02); }
+            75% { transform: rotateZ(-1deg) scale(1.02); }
+        }
+
+        @keyframes fishSwim {
+            0%, 100% { transform: translateX(0) rotateZ(0deg); }
+            25% { transform: translateX(2px) rotateZ(1deg); }
+            75% { transform: translateX(-2px) rotateZ(-1deg); }
+        }
+
+        @keyframes chickenBob {
+            0%, 100% { transform: translateY(0) rotateZ(0deg); }
+            50% { transform: translateY(-3px) rotateZ(0.5deg); }
+        }
+
+        @keyframes sodaBubble {
+            0%, 100% { transform: scale(1) rotateZ(0deg); filter: hue-rotate(0deg) brightness(1); }
+            50% { transform: scale(1.03) rotateZ(1deg); filter: hue-rotate(10deg) brightness(1.1); }
+        }
+
+        @keyframes coffeeWarmth {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.02); filter: brightness(1.1); }
+        }
+
+        @keyframes idleFloat {
+            0%, 100% { transform: translateY(0) scale(1) rotateZ(0deg); }
+            50% { transform: translateY(-2px) scale(1.01) rotateZ(0.5deg); }
+        }
+
+        .item {
+            margin-bottom: 15px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .expired {
+            color: var(--danger);
+            font-weight: bold;
+            animation: pulse 1s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        /* Enhanced Countdown Display */
+        .countdown {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 15px;
+            border: 2px solid #3498db;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ecf0f1;
+            text-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .countdown::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.2), transparent);
+            animation: scanLine 3s linear infinite;
+        }
+
+        .countdown.safe {
+            border-color: var(--success);
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .countdown.warning {
+            border-color: var(--warning);
+            background: linear-gradient(135deg, #d35400, #e67e22);
+        }
+
+        .countdown.critical {
+            border-color: var(--danger);
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            animation: criticalPulse 0.5s ease-in-out infinite alternate;
+        }
+
+        .countdown.expired {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #450a0a, #991b1b);
+            animation: criticalPulse 0.5s ease-in-out infinite alternate;
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 8px;
+        }
+
+        .countdown-value {
+            font-size: 2rem;
+            font-weight: bold;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .countdown-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .countdown-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .input-container {
+            margin-bottom: 20px;
+        }
+
+        input {
+            margin-right: 10px;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            margin: 20px 10px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            color: var(--dark);
+            font-weight: 600;
+            font-family: 'Montserrat', sans-serif;
+            width: 250px;
+            max-width: 100%;
+        }
+
+        input:focus {
+            outline: none;
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* Particle effects */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Enhanced Admin Panel */
+        .admin-dashboard {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 20px auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.1);
+            max-width: 1400px;
+            transition: all 0.4s ease;
+        }
+
+        .admin-dashboard:hover {
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .admin-header h2 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .admin-header p {
+            font-size: 1.2rem;
+            color: #6c757d;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: var(--dark);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .admin-lockers {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .admin-locker-section {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .admin-locker-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-locker-section h3 {
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            color: var(--dark);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .admin-locker-container {
+            position: relative;
+            width: 220px;
+            height: 300px;
+            margin: 0 auto 25px;
+        }
+
+        .admin-locker {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f1f3f9, #e2e6f1);
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .admin-locker.meat-locker .admin-locker-door {
+            background: linear-gradient(135deg, var(--meat), var(--meat-dark));
+        }
+
+        .admin-locker.drink-locker .admin-locker-door {
+            background: linear-gradient(135deg, var(--drink), var(--drink-dark));
+        }
+
+        .admin-locker-door {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-radius: 15px;
+            transform-origin: left center;
+            transition: transform 1.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-locker-door.open {
+            transform: rotateY(-120deg);
+        }
+
+        .admin-locker-door::before {
+            content: '';
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle, #ffd700, #ffed4e);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+
+        .admin-locker-interior {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            z-index: 0;
+        }
+
+        .admin-locker-label {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: white;
+            z-index: 1;
+            font-size: 1rem;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .admin-status {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 15px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .status-value {
+            font-weight: bold;
+            color: var(--dark);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .status-value.online {
+            color: var(--success);
+        }
+
+        .status-value.offline {
+            color: var(--danger);
+        }
+
+        /* Temperature chart styling */
+        .temperature-chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 900px;
+            margin: 30px auto;
+            transition: all 0.4s ease;
+        }
+
+        .temperature-chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.4rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .current-temp {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        /* Success message styling */
+        .success-message {
+            background: rgba(46, 213, 115, 0.15);
+            border: 2px solid var(--success);
+            border-radius: 20px;
+            padding: 50px;
+            margin: 30px 0;
+            animation: fadeIn 0.6s ease-out;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(46, 213, 115, 0.1);
+        }
+
+        .success-message h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--success);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .success-message p {
+            font-size: 1.2rem;
+            color: #6c757d;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        /* Notification styling */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 30px;
+            background: rgba(46, 213, 115, 0.95);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transform: translateX(200%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: rgba(231, 76, 60, 0.95);
+        }
+
+        .notification.error::before {
+            content: '\f00d';
+        }
+
+        .notification.warning {
+            background: rgba(243, 156, 18, 0.95);
+        }
+
+        .notification.warning::before {
+            content: '\f12a';
+        }
+
+        /* Enhanced Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes scanLine {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+
+        @keyframes warningPulse {
+            0% {
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            }
+            100% {
+                box-shadow: 0 8px 25px rgba(243, 156, 18, 0.6);
+            }
+        }
+
+        @keyframes criticalPulse {
+            0% {
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            }
+            100% {
+                box-shadow: 0 8px 25px rgba(220, 38, 38, 0.6);
+            }
+        }
+
+        /* Page sections */
+        .page-section {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            margin-bottom: 30px;
+            font-size: 2.8rem;
+            color: var(--dark);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .admin-lockers {
+                gap: 40px;
+            }
+            
+            .locker-system {
+                gap: 60px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .selection-container {
+                padding: 30px;
+            }
+            
+            .admin-dashboard {
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 2.4rem;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .locker-system {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .admin-lockers {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .countdown-container {
+                flex-direction: row;
+                align-items: center;
+            }
+            
+            .countdown-item {
+                margin: 0 5px;
+            }
+
+            .action-visual {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-card {
+                width: 100%;
+                max-width: 350px;
+            }
+
+            .selection-container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            .admin-locker-section {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            button {
+                padding: 14px 25px;
+                font-size: 1rem;
+                min-width: 140px;
+            }
+
+            .countdown-value {
+                font-size: 1.6rem;
+            }
+
+            .countdown-label {
+                font-size: 0.7rem;
+            }
+
+            input {
+                width: 100%;
+                padding: 16px;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-card {
+                padding: 25px;
+            }
+            
+            .success-message {
+                padding: 30px;
+            }
+            
+            .success-message h1 {
+                font-size: 2rem;
+            }
+            
+            .notification {
+                top: 20px;
+                right: 20px;
+                left: 20px;
+                width: calc(100% - 40px);
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">Item added successfully!</div>
+    
+    <div id="SelectionPage">
+        <div class="selection-container">
+            <h1>Smart Fridge Control System</h1>
+            <p class="action-desc">Reducing food waste through community sharing</p>
+            <button class="Admin" onclick="PageSelect('Admin')">Admin Dashboard</button>
+            <button class="Fridge" onclick="PageSelect('Fridge')">Fridge Interface</button>
+            <a href="{{url_for('Ethan')}}"><button class="Collect">Reservations</button></a>
+        </div>
+    </div>
+
+    <div id="MainStep" class="selection-container" style="display: none;">
+        <h2 id="MainStep-Title">Welcome, Please Select:</h2>
+        
+        <div class="action-visual">
+            <div class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h3 class="action-title">Donate Food</h3>
+                <p class="action-desc">Share fresh food items with your community to help those in need</p>
+                <button class="Donate" onclick="selectOption('donate')">Donate Food</button>
+            </div>
+            
+            <div class="action-card collect">
+                <div class="action-icon">
+                    <i class="fas fa-shopping-basket"></i>
+                </div>
+                <h3 class="action-title">Collect Food</h3>
+                <p class="action-desc">Receive donated food items</p>
+                <button class="Collect" onclick="selectOption('collect')">Collect Food</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="NoLockerAvailable" class="selection-container" style="display: none;">
+        <h1>No Lockers Available</h1>
+        <p class="action-desc">All lockers are currently occupied. Please try again later.</p>
+        <button class="Cancel" onclick="selectopt('back')">Back to Main Menu</button>
+    </div>
+
+    <div id="TypeSelectionStep" class="selection-container" style="display: none;">
+        <h2>Select Item Type</h2>
+        <p class="action-desc">Choose the type of food you'd like to donate</p>
+        <button class="Meat" onclick="selectType('meat')"><i class="fas fa-drumstick-bite"></i> Meat</button>
+        <button class="Drink" onclick="selectType('drink')"><i class="fas fa-glass-whiskey"></i> Drink</button>
+    </div>
+
+    <div id="step3" class="selection-container" style="display: none;">
+        <h2 id="TypeSelectionStep-title"></h2>
+        <p class="action-desc">Select the specific item you're donating</p>
+        <div id="meat-options" style="display: none;">
+            <button class="Beef" onclick="selectItem('beef')"><i class="fas fa-hamburger"></i> Beef</button>
+            <button class="Fish" onclick="selectItem('fish')"><i class="fas fa-fish"></i> Fish</button>
+            <button class="Chicken" onclick="selectItem('chicken')"><i class="fas fa-drumstick-bite"></i> Chicken</button>
+        </div>
+        <div id="drink-options" style="display:none">
+            <button class="Soda" onclick="selectItem('soda')"><i class="fas fa-wine-bottle"></i> Soda</button>
+            <button class="Coffee" onclick="selectItem('coffee')"><i class="fas fa-coffee"></i> Coffee</button>
+        </div>  
+    </div>
+
+    <div id="step4" class="selection-container" style="display: none;">
+        <h2 id="step4-title"></h2>
+        <p class="action-desc">Please set the expiry date for your donated item</p>
+        
+        <div class="locker-system">
+            <div class="locker-container">
+                <div class="locker meat-locker" id="meatLocker">
+                    <div class="locker-glow"></div>
+                    <div class="locker-interior">
+                        <div class="locker-shelf"></div>
+                    </div>
+                    <div class="locker-door"></div>
+                    <div class="locker-label"><i class="fas fa-drumstick-bite"></i> Meat Locker</div>
+                    <div class="food-item beef" id="beefItem"></div>
+                    <div class="food-item fish" id="fishItem"></div>
+                    <div class="food-item chicken" id="chickenItem"></div>
+                </div>
+            </div>
+            
+            <div class="locker-container">
+                <div class="locker drink-locker" id="drinkLocker">
+                    <div class="locker-glow"></div>
+                    <div class="locker-interior">
+                        <div class="locker-shelf"></div>
+                    </div>
+                    <div class="locker-door"></div>
+                    <div class="locker-label"><i class="fas fa-glass-whiskey"></i> Drink Locker</div>
+                    <div class="food-item soda" id="sodaItem"></div>
+                    <div class="food-item coffee" id="coffeeItem"></div>
+                </div>
+            </div>
+        </div>
+        
+        <h3 id="LockerLabel"></h3>
+        <input type="date" id="itemExpiry" placeholder="Select expiry date">
+        <div>
+            <button class="AddItem" onclick="addItem()" id="AddItemBtn">Add Item</button>
+            <button class="Cancel" onclick="selectopt('cancel')">Cancel</button>
+        </div>
+    </div>
+
+    <div id="CompletedDonation" class="selection-container success-message" style="display: none;">
+        <h1><i class="fas fa-check-circle"></i> Thank You For Donating!</h1>
+        <p>Your donation has been successfully stored and will help someone in need. Together we're reducing food waste and helping our community.</p>
+        <button class="Donate" onclick="selectopt('back')">Complete</button>
+    </div>
+
+    <div id="CollectionStep" class="selection-container" style="display: none;">
+        <h2 id="CollectionLabel">Available Items for Collection</h2>
+        <p class="action-desc">View the items currently available in the lockers</p>
+        
+        <div class="locker-system" style="margin-top: 40px;">
+            <div class="locker-container">
+                <div class="locker meat-locker" id="collectionMeatLocker">
+                    <div class="locker-glow"></div>
+                    <div class="locker-interior">
+                        <div class="locker-shelf"></div>
+                    </div>
+                    <div class="locker-door"></div>
+                    <div class="locker-label"><i class="fas fa-drumstick-bite"></i> Meat Locker</div>
+                    <div class="food-item beef" id="collectionBeef"></div>
+                    <div class="food-item fish" id="collectionFish"></div>
+                    <div class="food-item chicken" id="collectionChicken"></div>
+                </div>
+            </div>
+            
+            <div class="locker-container">
+                <div class="locker drink-locker" id="collectionDrinkLocker">
+                    <div class="locker-glow"></div>
+                    <div class="locker-interior">
+                        <div class="locker-shelf"></div>
+                    </div>
+                    <div class="locker-door"></div>
+                    <div class="locker-label"><i class="fas fa-glass-whiskey"></i> Drink Locker</div>
+                    <div class="food-item soda" id="collectionSoda"></div>
+                    <div class="food-item coffee" id="collectionCoffee"></div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="Cancel" onclick="selectopt('back')">Back to Main Menu</button>
+    </div>
+
+    <div id="AdminPage" class="admin-dashboard" style="display: none;">
+        <div class="admin-header">
+            <h2><i class="fas fa-tools"></i> Smart Fridge Admin Dashboard</h2>
+            <p>Real-time monitoring and control system for food locker management</p>
+        </div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3><i class="fas fa-users"></i> People Counter</h3>
+                <div class="stat-value" id="PeopleCounterValue">0</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-temperature-low"></i> Locker 1 Temperature</h3>
+                <div class="stat-value" id="Locker1TempValue">--°C</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-temperature-low"></i> Locker 2 Temperature</h3>
+                <div class="stat-value" id="Locker2TempValue">--°C</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-heartbeat"></i> System Status</h3>
+                <div class="stat-value online"><i class="fas fa-check-circle"></i> Online</div>
+            </div>
+        </div>
+
+        <div class="admin-lockers">
+            <div class="admin-locker-section">
+                <h3><i class="fas fa-glass-whiskey"></i> Drink Locker (Lock 1)</h3>
+                <div class="admin-locker-container">
+                    <div class="admin-locker meat-locker" id="adminMeatLocker">
+                        <div class="admin-locker-interior"></div>
+                        <div class="admin-locker-door"></div>
+                        <div class="admin-locker-label">🥩 Meat</div>
+                        <div class="food-item beef" id="adminBeef"></div>
+                        <div class="food-item fish" id="adminFish"></div>
+                        <div class="food-item chicken" id="adminChicken"></div>
+                    </div>
+                </div>
+                <div class="countdown" id="lock1Countdown">
+                    <div class="countdown-title">Expiry Countdown</div>
+                    <div class="countdown-container">
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock1Days">--</div>
+                            <div class="countdown-label">Days</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock1Hours">--</div>
+                            <div class="countdown-label">Hours</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock1Minutes">--</div>
+                            <div class="countdown-label">Minutes</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock1Seconds">--</div>
+                            <div class="countdown-label">Seconds</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-status">
+                    <div class="status-item">
+                        <span class="status-label">Content:</span>
+                        <span class="status-value" id="lock1Content">Empty</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Expiry:</span>
+                        <span class="status-value" id="lock1Expiry">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Door Status:</span>
+                        <span class="status-value" id="Lock1DoorStatus">Closed</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-locker-section">
+                <h3><i class="fas fa-drumstick-bite"></i> Meat Locker (Lock 2)</h3>
+                <div class="admin-locker-container">
+                    <div class="admin-locker drink-locker" id="adminDrinkLocker">
+                        <div class="admin-locker-interior"></div>
+                        <div class="admin-locker-door"></div>
+                        <div class="admin-locker-label">🥤 Drink</div>
+                        <div class="food-item soda" id="adminSoda"></div>
+                        <div class="food-item coffee" id="adminCoffee"></div>
+                    </div>
+                </div>
+                <div class="countdown" id="lock2Countdown">
+                    <div class="countdown-title">Expiry Countdown</div>
+                    <div class="countdown-container">
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock2Days">--</div>
+                            <div class="countdown-label">Days</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock2Hours">--</div>
+                            <div class="countdown-label">Hours</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock2Minutes">--</div>
+                            <div class="countdown-label">Minutes</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="lock2Seconds">--</div>
+                            <div class="countdown-label">Seconds</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-status">
+                    <div class="status-item">
+                        <span class="status-label">Content:</span>
+                        <span class="status-value" id="lock2Content">Empty</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Expiry:</span>
+                        <span class="status-value" id="lock2Expiry">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Door Status:</span>
+                        <span class="status-value" id="Lock2DoorStatus">Closed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Temperature Charts Section - Now below lockers -->
+        <div class="temperature-chart-container">
+            <div class="chart-header">
+                <h3><i class="fas fa-temperature-low"></i> Locker 1 Temperature History</h3>
+                <div class="current-temp" id="Locker1CurrentTemp">--°C</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="locker1TempChart"></canvas>
+            </div>
+        </div>
+
+        <div class="temperature-chart-container">
+            <div class="chart-header">
+                <h3><i class="fas fa-temperature-low"></i> Locker 2 Temperature History</h3>
+                <div class="current-temp" id="Locker2CurrentTemp">--°C</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="locker2TempChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Legacy admin display for backward compatibility -->
+        <div style="display: none;">
+            <div id="lock1Display" class="item">Lock 1: <span class="countdown">Empty</span></div>
+            <div id="lock2Display" class="item">Lock 2: <span class="countdown">Empty</span></div>
+            <div id="PeopleCounter">No. of People Used: </div>
+            <div id="Locker1Temperature">Locker 1 Temperature: </div>
+            <div id="Locker2Temperature">Locker 2 Temperature: </div>
+            <div id="Lock1Door">Locker 1 Door Closed</div>
+            <div id="Lock2Door">Locker 2 Door Closed</div>
+        </div>
+    </div>
+
+<script src='https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js'></script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.1.2/socket.io.js'></script>
+<script type='text/javascript'>
+    var socket = io.connect('http://192.168.72.75:5000');
+    let selectedOption = '';
+    let selectedType = '';
+    var Beef = 0
+    var Soda = 0
+    var Chicken = 0
+    let Lock1 = ''
+    let Lock2 = ''
+    let CollectingItem = 'None'
+    let flag = false
+    let Meats = ['beef', 'fish', 'chicken']
+    let Drinks = ['coffee', 'soda']
+    let Locker = true
+    let Lock1Tracker = null;
+    let Lock2Tracker = null;
+    let selectedItem = '';
+    
+    // Temperature data storage
+    let locker1TempData = [];
+    let locker2TempData = [];
+    const maxDataPoints = 20;
+    
+    // Chart instances
+    let locker1TempChart;
+    let locker2TempChart;
+
+    // Legacy display elements for backward compatibility
+    const lock1Display = document.querySelector('#lock1Display .countdown');
+    const lock2Display = document.querySelector('#lock2Display .countdown');
+
+    // Initialize temperature charts
+    function initTemperatureCharts() {
+        const ctx1 = document.getElementById('locker1TempChart').getContext('2d');
+        const ctx2 = document.getElementById('locker2TempChart').getContext('2d');
+        
+        const chartConfig = {
+            type: 'line',
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            color: '#6c757d'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#6c757d'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderWidth: 1
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                },
+                elements: {
+                    point: {
+                        radius: 0,
+                        hoverRadius: 6,
+                        hoverBorderWidth: 2,
+                        hoverBackgroundColor: '#fff'
+                    },
+                    line: {
+                        borderWidth: 3
+                    }
+                }
+            }
+        };
+        
+        locker1TempChart = new Chart(ctx1, {
+            ...chartConfig,
+            data: {
+                labels: Array(maxDataPoints).fill(''),
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: Array(maxDataPoints).fill(null),
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#fff'
+                }]
+            }
+        });
+        
+        locker2TempChart = new Chart(ctx2, {
+            ...chartConfig,
+            data: {
+                labels: Array(maxDataPoints).fill(''),
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: Array(maxDataPoints).fill(null),
+                    borderColor: 'rgba(247, 37, 133, 1)',
+                    backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#fff'
+                }]
+            }
+        });
+    }
+    
+    function updateTemperatureChart(chart, newTemp) {
+        const now = new Date();
+        const timeLabel = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        
+        chart.data.labels.push(timeLabel);
+        chart.data.datasets[0].data.push(newTemp);
+        
+        if (chart.data.labels.length > maxDataPoints) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+        }
+        
+        chart.update();
+    }
+
+    function createParticles(x, y, color, count = 20) {
+        for (let i = 0; i < count; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            document.body.appendChild(particle);
+            
+            const size = Math.random() * 8 + 4;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.backgroundColor = color;
+            particle.style.left = `${x}px`;
+            particle.style.top = `${y}px`;
+            
+            if (typeof gsap !== 'undefined') {
+                gsap.to(particle, {
+                    x: (Math.random() - 0.5) * 100,
+                    y: (Math.random() - 0.5) * 100,
+                    opacity: 0,
+                    scale: 0,
+                    duration: 1,
+                    ease: 'power2.out',
+                    onComplete: () => {
+                        particle.remove();
+                    }
+                });
+            } else {
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+    }
+
+    function showFoodItem(itemType, lockerId) {
+        const itemElement = document.getElementById(`${itemType.toLowerCase()}Item`);
+        const locker = document.getElementById(lockerId || (Meats.includes(itemType) ? 'meatLocker' : 'drinkLocker'));
+
+        
+        if (locker) {
+            locker.querySelectorAll('.food-item').forEach(item => {
+                item.classList.remove('visible');
+            });
+        }
+        
+        if (itemElement) {
+            itemElement.classList.add('visible');
+            
+            if (locker) {
+                const rect = locker.getBoundingClientRect();
+                createParticles(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2,
+                    Meats.includes(itemType) ? '#ff6b6b' : '#70a1ff'
+                );
+            }
+        }
+    }
+
+    function openLocker(lockerId) {
+        const door = document.querySelector(`#${lockerId} .locker-door`);
+        const locker = document.querySelector(`#${lockerId}`);
+        
+        if (door && locker) {
+            if (typeof gsap !== 'undefined') {
+                gsap.to(door, {
+                    rotationY: -120,
+                    duration: 1.2,
+                    ease: 'power3.out',
+                    onStart: () => {
+                        door.classList.add('open');
+                        locker.classList.add('active');
+                    }
+                });
+                
+                gsap.to(locker, {
+                    rotationX: 5,
+                    rotationZ: 2,
+                    duration: 0.5,
+                    yoyo: true,
+                    repeat: 1,
+                    ease: 'sine.inOut'
+                });
+            } else {
+                door.classList.add('open');
+                locker.classList.add('active');
+            }
+        }
+    }
+
+    function closeLocker(lockerId) {
+        const door = document.querySelector(`#${lockerId} .locker-door`);
+        const locker = document.querySelector(`#${lockerId}`);
+        
+        if (door && locker) {
+            if (typeof gsap !== 'undefined') {
+                gsap.to(door, {
+                    rotationY: 0,
+                    duration: 1,
+                    ease: 'power3.in',
+                    onComplete: () => {
+                        door.classList.remove('open');
+                        locker.classList.remove('active');
+                    }
+                });
+            } else {
+                door.classList.remove('open');
+                locker.classList.remove('active');
+            }
+        }
+    }
+
+    function updateAdminDisplay() {
+        document.querySelectorAll('#AdminPage .food-item').forEach(item => {
+            item.classList.remove('visible');
+        });
+
+        const lock1ContentEl = document.getElementById('lock1Content');
+        const lock1ExpiryEl = document.getElementById('lock1Expiry');
+        
+        if (Lock1) {
+            const adminItem = document.querySelector(`#admin${Lock1.charAt(0).toUpperCase() + Lock1.slice(1)}`);
+            if (adminItem) {
+                adminItem.classList.add('visible');
+            }
+            lock1ContentEl.textContent = Lock1.charAt(0).toUpperCase() + Lock1.slice(1);
+            
+            if (Lock1Tracker && Lock1Tracker.expiry) {
+                const formatted = Lock1Tracker.expiry.toLocaleDateString();
+                lock1ExpiryEl.textContent = formatted;
+            }
+        } else {
+            lock1ContentEl.textContent = 'Empty';
+            lock1ExpiryEl.textContent = '--';
+        }
+        
+        const lock2ContentEl = document.getElementById('lock2Content');
+        const lock2ExpiryEl = document.getElementById('lock2Expiry');
+        
+        if (Lock2) {
+            const adminItem = document.querySelector(`#admin${Lock2.charAt(0).toUpperCase() + Lock2.slice(1)}`);
+            if (adminItem) {
+                adminItem.classList.add('visible');
+            }
+            lock2ContentEl.textContent = Lock2.charAt(0).toUpperCase() + Lock2.slice(1);
+            
+            if (Lock2Tracker && Lock2Tracker.expiry) {
+                const formatted = Lock2Tracker.expiry.toLocaleDateString();
+                lock2ExpiryEl.textContent = formatted;
+            }
+        } else {
+            lock2ContentEl.textContent = 'Empty';
+            lock2ExpiryEl.textContent = '--';
+        }
+
+        updateCountdownDisplay();
+    }
+
+    function updateCountdownDisplay() {
+        const now = new Date().getTime();
+        
+        if (Lock1Tracker && Lock1Tracker.expiry) {
+            const distance = Lock1Tracker.expiry.getTime() - now;
+            
+            if (distance <= 0) {
+                document.getElementById('lock1Days').textContent = '0';
+                document.getElementById('lock1Hours').textContent = '0';
+                document.getElementById('lock1Minutes').textContent = '0';
+                document.getElementById('lock1Seconds').textContent = '0';
+                
+                const countdownEl = document.getElementById('lock1Countdown');
+                countdownEl.classList.remove('safe', 'warning', 'critical');
+                countdownEl.classList.add('expired');
+            } else {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                document.getElementById('lock1Days').textContent = days;
+                document.getElementById('lock1Hours').textContent = hours;
+                document.getElementById('lock1Minutes').textContent = minutes;
+                document.getElementById('lock1Seconds').textContent = seconds;
+                
+                const countdownEl = document.getElementById('lock1Countdown');
+                countdownEl.classList.remove('safe', 'warning', 'critical', 'expired');
+                
+                if (days > 7) {
+                    countdownEl.classList.add('safe');
+                } else if (days > 1) {
+                    countdownEl.classList.add('warning');
+                } else {
+                    countdownEl.classList.add('critical');
+                }
+            }
+        } else {
+            document.getElementById('lock1Days').textContent = '--';
+            document.getElementById('lock1Hours').textContent = '--';
+            document.getElementById('lock1Minutes').textContent = '--';
+            document.getElementById('lock1Seconds').textContent = '--';
+            
+            const countdownEl = document.getElementById('lock1Countdown');
+            countdownEl.classList.remove('safe', 'warning', 'critical', 'expired');
+        }
+        
+        if (Lock2Tracker && Lock2Tracker.expiry) {
+            const distance = Lock2Tracker.expiry.getTime() - now;
+            
+            if (distance <= 0) {
+                document.getElementById('lock2Days').textContent = '0';
+                document.getElementById('lock2Hours').textContent = '0';
+                document.getElementById('lock2Minutes').textContent = '0';
+                document.getElementById('lock2Seconds').textContent = '0';
+                
+                const countdownEl = document.getElementById('lock2Countdown');
+                countdownEl.classList.remove('safe', 'warning', 'critical');
+                countdownEl.classList.add('expired');
+            } else {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                document.getElementById('lock2Days').textContent = days;
+                document.getElementById('lock2Hours').textContent = hours;
+                document.getElementById('lock2Minutes').textContent = minutes;
+                document.getElementById('lock2Seconds').textContent = seconds;
+                
+                const countdownEl = document.getElementById('lock2Countdown');
+                countdownEl.classList.remove('safe', 'warning', 'critical', 'expired');
+                
+                if (days > 7) {
+                    countdownEl.classList.add('safe');
+                } else if (days > 1) {
+                    countdownEl.classList.add('warning');
+                } else {
+                    countdownEl.classList.add('critical');
+                }
+            }
+        } else {
+            document.getElementById('lock2Days').textContent = '--';
+            document.getElementById('lock2Hours').textContent = '--';
+            document.getElementById('lock2Minutes').textContent = '--';
+            document.getElementById('lock2Seconds').textContent = '--';
+            
+            const countdownEl = document.getElementById('lock2Countdown');
+            countdownEl.classList.remove('safe', 'warning', 'critical', 'expired');
+        }
+    }
+
+    function showNotification(message, type = 'success') {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = 'notification';
+        
+        if (type === 'success') {
+            notification.classList.add('show');
+        } else if (type === 'error') {
+            notification.classList.add('show', 'error');
+        } else if (type === 'warning') {
+            notification.classList.add('show', 'warning');
+        }
+        
+        setTimeout(() => {
+            notification.classList.remove('show', 'error', 'warning');
+        }, 3000);
+    }
+
+    function collectItem() {
+        // Simulate collection process
+        showNotification('Preparing locker for collection...', 'warning');
+        
+        setTimeout(() => {
+            if (Lock1 !== '') {
+                CollectingItem = Lock1;
+                document.getElementById('CollectionLabel').textContent = 'Locker 1 Has Been Opened';
+                socket.emit('DoorOpen', 1);
+                
+                openLocker('collectionMeatLocker');
+                showFoodItem(Lock1, 'collectionMeatLocker');
+                
+                setTimeout(() => {
+                    closeLocker('collectionMeatLocker');
+                    Lock1 = '';
+                    Lock1Tracker = null;
+                    if (lock1Display) lock1Display.textContent = 'Empty';
+                    socket.emit('Expiry', { locker: 1, name: '', expiry: '' });
+                    updateAdminDisplay();
+                    showNotification('Item collected successfully!');
+                }, 3000);
+            } else if (Lock2 !== '') {
+                CollectingItem = Lock2;
+                document.getElementById('CollectionLabel').textContent = 'Locker 2 Has Been Opened';
+                socket.emit('DoorOpen', 2);
+                
+                openLocker('collectionDrinkLocker');
+                showFoodItem(Lock2, 'collectionDrinkLocker');
+                
+                setTimeout(() => {
+                    closeLocker('collectionDrinkLocker');
+                    Lock2 = '';
+                    Lock2Tracker = null;
+                    if (lock2Display) lock2Display.textContent = 'Empty';
+                    socket.emit('Expiry', { locker: 2, name: '', expiry: '' });
+                    updateAdminDisplay();
+                    showNotification('Item collected successfully!');
+                }, 3000);
+            } else {
+                showNotification('No items available for collection', 'error');
+            }
+        }, 1500);
+    }
+
+    // Original socket events with enhanced visuals
+    socket.on('ethan_beef', function(RxData2) {
+        CollectingItem = RxData2.food;
+        if(CollectingItem === Lock1){
+            document.getElementById('CollectionLabel').textContent = 'Locker 1 Has Been Opened';
+            socket.emit('DoorOpen', 1);
+            
+            openLocker('collectionMeatLocker');
+            showFoodItem(Lock1, 'collectionMeatLocker');
+            
+            setTimeout(() => {
+                closeLocker('collectionMeatLocker');
+                Lock1 = '';
+                Lock1Tracker = null;
+                if (lock1Display) lock1Display.textContent = 'Empty';
+                socket.emit('Expiry', { locker: 1, name: '', expiry: '' });
+                updateAdminDisplay();
+                showNotification('Item collected successfully!');
+            }, 3000);
+        }
+        else if(CollectingItem === Lock2){
+            document.getElementById('CollectionLabel').textContent = 'Locker 2 Has Been Opened';
+            socket.emit('DoorOpen', 2);
+            
+            openLocker('collectionDrinkLocker');
+            showFoodItem(Lock2, 'collectionDrinkLocker');
+            
+            setTimeout(() => {
+                closeLocker('collectionDrinkLocker');
+                Lock2 = '';
+                Lock2Tracker = null;
+                if (lock2Display) lock2Display.textContent = 'Empty';
+                socket.emit('Expiry', { locker: 2, name: '', expiry: '' });
+                updateAdminDisplay();
+                showNotification('Item collected successfully!');
+            }, 3000);
+        }
+    });
+
+    socket.on('Fridge_Temp', function(RxData6){
+        Temp = RxData6.temperature;
+        TempLock = RxData6.locker
+        if(TempLock === 1){
+            document.getElementById("Locker1Temperature").textContent = "Locker1 Temperature: " + Temp;
+            document.getElementById("Locker1TempValue").textContent = Temp + "°C";
+            document.getElementById("Locker1CurrentTemp").textContent = Temp + "°C";
+            updateTemperatureChart(locker1TempChart, parseFloat(Temp));
+        }
+        else if(TempLock === 2){
+            document.getElementById("Locker2Temperature").textContent = "Locker2 Temperature: " + Temp;
+            document.getElementById("Locker2TempValue").textContent = Temp + "°C";
+            document.getElementById("Locker2CurrentTemp").textContent = Temp + "°C";
+            updateTemperatureChart(locker2TempChart, parseFloat(Temp));
+        }
+    })
+
+    socket.on('PeopleCounter', function(RxData7){
+        People = RxData7.data;
+        document.getElementById("PeopleCounter").textContent = "No. Of People: " + People;
+        document.getElementById("PeopleCounterValue").textContent = People;
+    })
+
+    socket.on('MagnetDoor', function(RxData8){
+        LockerNum = RxData8.Lock;
+        DoorStatus = RxData8.Door;
+        if(LockerNum === '1'){
+            document.getElementById("Lock1Door").textContent = "Locker1 Door " + DoorStatus;
+            document.getElementById("Lock1DoorStatus").textContent = DoorStatus;
+        }
+        else if(LockerNum ==='2'){
+            document.getElementById("Lock2Door").textContent = "Locker2 Door " + DoorStatus;
+            document.getElementById("Lock2DoorStatus").textContent = DoorStatus;
+        }
+        else if(LockerNum === '3'){
+            document.getElementById("Lock1Door").textContent = "Locker1 Door " + DoorStatus;
+            document.getElementById("Lock2Door").textContent = "Locker2 Door " + DoorStatus;
+            document.getElementById("Lock1DoorStatus").textContent = DoorStatus;
+            document.getElementById("Lock2DoorStatus").textContent = DoorStatus;
+            document.getElementById("CollectionStep").style.display = "none";
+            document.getElementById("MainStep").style.display = "block";
+        }
+    })
+
+    socket.on('ExpiryBack', function(RxData5) {
+        if (!RxData5 || !RxData5.expiry || !RxData5.name) {
+            if (RxData5.locker === 1) {
+                Lock1Tracker = null;
+                Lock1 = '';
+                if (lock1Display) lock1Display.textContent = 'Empty';
+            } else if (RxData5.locker === 2) {
+                Lock2Tracker = null;
+                Lock2 = '';
+                if (lock2Display) lock2Display.textContent = 'Empty';
+            }
+            updateAdminDisplay();
+            return;
+        }
+
+        const expiryDate = new Date(RxData5.expiry);
+
+        const formatted = expiryDate.toLocaleString('en-SG', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Asia/Singapore'
+        });
+
+        if (RxData5.locker === 1) {
+            Lock1Tracker = { name: RxData5.name, expiry: expiryDate };
+            Lock1 = RxData5.name;
+            if (lock1Display) lock1Display.textContent = `${Lock1}: ${formatted}`;
+        } else if (RxData5.locker === 2) {
+            Lock2Tracker = { name: RxData5.name, expiry: expiryDate };
+            Lock2 = RxData5.name;
+            if (lock2Display) lock2Display.textContent = `${Lock2}: ${formatted}`;
+        }
+        updateAdminDisplay();
+    });
+
+    socket.on('ItemPlaced', function(ItemPlaced) {
+        ItemPlace = ItemPlaced.Lock
+        if (flag === true){
+            if (ItemPlace === '1') {
+                if (Locker === true) {
+                    closeLocker('drinkLocker');
+                } else {
+                    closeLocker('meatLocker');
+                }
+                
+                setTimeout(() => {
+                    document.getElementById('step4').style.display = 'none';
+                    document.getElementById('CompletedDonation').style.display = 'block';
+                    showNotification(`${selectedItem} added successfully!`);
+                    flag = false;
+                    socket.emit('ItemData', { item: selectedItem });
+                    updateAdminDisplay();
+                }, 1500);
+            }
+        }
+    });
+
+    function PageSelect(Page){
+        SelectedPage = Page
+        if(SelectedPage === 'Admin'){
+            document.getElementById('SelectionPage').style.display = 'none';
+            document.getElementById('AdminPage').style.display = 'block';
+            updateAdminDisplay();
+        }
+        if(SelectedPage ==='Fridge') {
+            document.getElementById('MainStep').style.display = 'block';
+            document.getElementById('SelectionPage').style.display = 'none';
+        }
+    }
+
+    function selectOption(option) {
+        selectedOption = option;
+        document.getElementById('MainStep').style.display = 'none';
+        document.getElementById('NoLockerAvailable').style.display = 'none';
+        document.getElementById('TypeSelectionStep').style.display = 'none';
+        document.getElementById('CollectionStep').style.display = 'none';
+        document.getElementById('CompletedDonation').style.display = 'none';
+
+        if (selectedOption === 'donate') {
+            if (Lock1 !== '' && Lock2 !== '') {
+                document.getElementById('NoLockerAvailable').style.display = 'block';
+                selectedOption = '';
+            }
+            else {
+                document.getElementById('TypeSelectionStep').style.display = 'block';
+                document.getElementById('LockerLabel').style.display = "none";
+            }
+        }
+
+        if (selectedOption === 'collect') {
+            document.getElementById('CollectionStep').style.display = 'block';
+            document.getElementById('CollectionLabel').textContent = 'Available Items for Collection';
+        }
+    }
+
+    function selectType(type){
+        selectedType = type;
+        document.getElementById('TypeSelectionStep').style.display = 'none'
+        document.getElementById('step3').style.display = 'block';
+
+        if (type === 'meat') {
+            document.getElementById('TypeSelectionStep-title').textContent = 'Select Meat';
+            document.getElementById('meat-options').style.display = 'block';
+            document.getElementById('drink-options').style.display = 'none';
+        }
+        else if (type === 'drink') {
+            document.getElementById('TypeSelectionStep-title').textContent = 'Select Drink';
+            document.getElementById('drink-options').style.display = 'block';
+            document.getElementById('meat-options').style.display = 'none';
+        }
+    }
+
+    function selectItem(Item){
+        selectedItem = Item
+        document.getElementById('step3').style.display = 'none';
+        document.getElementById('step4-title').textContent = 'You Have Selected to Donate '+ selectedItem;
+        
+        if (Drinks.includes(selectedItem)){
+            if (Lock1 == ''){
+                Lock1 = selectedItem;
+                document.getElementById('step4').style.display = 'block';
+                document.getElementById("itemExpiry").style.display = "block";
+                document.getElementById("AddItemBtn").style.display = "block";
+                Locker = true
+            }
+            else{
+                document.getElementById('NoLockerAvailable').style.display = 'block';
+                document.getElementById('step4').style.display = 'none';
+            }
+        }
+        else if (Meats.includes(selectedItem)){
+            if (Lock2 == ''){
+              Lock2 = selectedItem;
+              document.getElementById('step4').style.display = 'block';
+              document.getElementById("itemExpiry").style.display = "block";
+              document.getElementById("AddItemBtn").style.display = "block";
+              Locker = false
+            }
+            else{
+                document.getElementById('NoLockerAvailable').style.display = 'block';
+                document.getElementById('step4').style.display = 'none';
+            }
+        }
+    }
+
+    function selectopt(Opt){
+        selectedopt = Opt
+        if(selectedopt === 'back'){
+            document.getElementById('step4').style.display = 'none';
+            document.getElementById('MainStep').style.display = 'block';
+            document.getElementById('TypeSelectionStep').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('CollectionStep').style.display = 'none';
+            document.getElementById('NoLockerAvailable').style.display = 'none';
+            document.getElementById('CompletedDonation').style.display = 'none';
+        }
+        if(selectedopt === 'cancel'){
+            document.getElementById('step4').style.display = 'none';
+            document.getElementById('MainStep').style.display = 'block';
+            document.getElementById('TypeSelectionStep').style.display = 'none';
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('CollectionStep').style.display = 'none';
+            document.getElementById('NoLockerAvailable').style.display = 'none';
+            document.getElementById('CompletedDonation').style.display = 'none';
+            
+            if (Drinks.includes(selectedItem)) {
+                Lock1 = '';
+                Lock1Tracker = null;
+                if (lock1Display) lock1Display.textContent = 'Empty';
+                socket.emit('Expiry', { locker: 1, name: '', expiry: '' });
+            } else {
+                Lock2 = '';
+                Lock2Tracker = null;
+                if (lock2Display) lock2Display.textContent = 'Empty';
+                socket.emit('Expiry', { locker: 2, name: '', expiry: '' });
+            }
+            selectedItem = '';
+            selectedOption = '';
+            updateAdminDisplay();
+        }
+    }
+
+    function addItem() {
+        const expiry = document.getElementById('itemExpiry').value;
+
+        if (!expiry) {
+            showNotification("Please enter expiry date", 'error');
+            return;
+        }
+
+        const expiryDate = new Date(expiry);
+        expiryDate.setHours(23, 59, 59, 999);
+
+        if (expiryDate <= new Date()) {
+            showNotification("Please select a future expiry date", 'error');
+            return;
+        }
+
+        if (Locker === true) {
+            Lock1Tracker = { name: selectedItem, expiry: expiryDate };
+            if (lock1Display) lock1Display.textContent = selectedItem + ": Expiry set";
+            document.getElementById('LockerLabel').style.display = "block"
+            document.getElementById('LockerLabel').textContent = 'Locker 1 Has Been Opened \n Please Input Your Item';
+            
+            openLocker('drinkLocker');
+            showFoodItem(selectedItem, 'drinkLocker');
+            
+            socket.emit('DoorOpen',{Door:'1'});
+            socket.emit('Expiry', {
+                name: selectedItem,
+                expiry: expiryDate.toISOString(),
+                locker: 1
+            });
+            flag = true;
+            document.getElementById("itemExpiry").style.display = "none";
+            document.getElementById("AddItemBtn").style.display = "none";
+        }
+        else if (Locker === false) {
+            Lock2Tracker = { name: selectedItem, expiry: expiryDate };
+            if (lock2Display) lock2Display.textContent = selectedItem + ": Expiry set";
+            document.getElementById('LockerLabel').style.display = "block"
+            document.getElementById('LockerLabel').textContent = 'Locker 2 Has Been Opened \n Please Input Your Item';
+            
+            openLocker('meatLocker');
+            showFoodItem(selectedItem, 'meatLocker');
+            
+            socket.emit('DoorOpen',{Door:'2'});
+            socket.emit('Expiry', {
+                name: selectedItem,
+                expiry: expiryDate.toISOString(),
+                locker: 2
+            });
+            flag = true;
+            document.getElementById("itemExpiry").style.display = "none";
+            document.getElementById("AddItemBtn").style.display = "none";
+        }
+        
+        document.getElementById('itemExpiry').value = '';
+    }
+
+    // Enhanced countdown timer - combines both legacy and new functionality
+    setInterval(() => {
+        const now = new Date().getTime();
+
+        // Legacy countdown display
+        if (Lock1Tracker && Lock1Tracker.expiry && lock1Display) {
+            const distance = Lock1Tracker.expiry.getTime() - now;
+
+            if (distance <= 0) {
+                lock1Display.innerHTML = `<span class="expired">${Lock1Tracker.name} Expired</span>`;
+                Lock1Tracker = null;
+                Lock1 = '';
+            } else {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                if(days < 7){
+                    document.getElementById("LockerLabel").textContent = "Your Item is Too close To Expiry"
+                    Lock1Tracker = null;
+                    Lock1 = '';
+                    lock1Display.textContent = "Empty";
+                }
+                else{
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    lock1Display.textContent = Lock1 + `: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+                }
+            }
+        }
+
+        if (Lock2Tracker && Lock2Tracker.expiry && lock2Display) {
+            const distance = Lock2Tracker.expiry.getTime() - now;
+           
+            if (distance <= 0) {
+                lock2Display.innerHTML = `<span class="expired">${Lock2Tracker.name} Expired</span>`;
+                Lock2Tracker = null;
+                Lock2 = '';
+            } else {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                if(days < 7){
+                    document.getElementById("LockerLabel").textContent = "Your Item is Too close To Expiry"
+                    Lock2Tracker = null;
+                    Lock2 = '';
+                    lock2Display.textContent = "Empty";
+                }
+                else{
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    lock2Display.textContent = Lock2 + `: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+                }
+            }
+        }
+
+        // Enhanced countdown display
+        updateCountdownDisplay();
+    }, 1000);
+
+    // Initialize enhanced features
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('itemExpiry').setAttribute('min', today);
+        
+        document.querySelectorAll('.locker').forEach(locker => {
+            locker.addEventListener('mouseenter', () => {
+                if (typeof gsap !== 'undefined') {
+                    gsap.to(locker, {
+                        y: -5,
+                        rotationX: 5,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+            
+            locker.addEventListener('mouseleave', () => {
+                if (typeof gsap !== 'undefined') {
+                    gsap.to(locker, {
+                        y: 0,
+                        rotationX: 0,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                }
+            });
+        });
+        
+        initTemperatureCharts();
+        updateAdminDisplay();
+        
+        // Add subtle animation to the main container
+        if (typeof gsap !== 'undefined') {
+            gsap.from('.selection-container', {
+                opacity: 0,
+                y: 20,
+                duration: 0.8,
+                ease: 'power2.out'
+            });
+        }
+    };
+</script>
+</body>
+</html>
